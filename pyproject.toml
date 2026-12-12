@@ -1,0 +1,18 @@
+[project]
+name = "attestor"
+version = "0.0.1"
+description = "Trust-boundary conformance testing for AI-integrated software. Expert-driven, pluggable, report-only. (Working name, pending clearance.)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "dpaul0501" }]
+keywords = ["ai-security","conformance","trust-boundary","owasp","nist","agent-security","attestation"]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/dpaul0501/attestor"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
