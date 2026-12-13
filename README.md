@@ -1,5 +1,7 @@
 # Legate
 
+*LLM & agent Evidence-Graph Attestation of Trust-boundary Exposure*
+
 **Trust-boundary conformance testing for AI-integrated software.**
 Expert-driven · pluggable · report-only.
 
