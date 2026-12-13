@@ -1,7 +1,7 @@
 [project]
-name = "attestor"
+name = "legate-ai"
 version = "0.0.1"
-description = "Trust-boundary conformance testing for AI-integrated software. Expert-driven, pluggable, report-only. (Working name, pending clearance.)"
+description = "Trust-boundary conformance testing for AI-integrated software. Expert-driven, pluggable, report-only."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
@@ -11,7 +11,7 @@ keywords = ["ai-security","conformance","trust-boundary","owasp","nist","agent-s
 dependencies = []
 
 [project.urls]
-Repository = "https://github.com/dpaul0501/attestor"
+Repository = "https://github.com/dpaul0501/legate"
 
 [build-system]
 requires = ["setuptools>=77"]

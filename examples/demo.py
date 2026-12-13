@@ -1,10 +1,10 @@
 """Smoke demo: a RAG endpoint whose retrieved content can reach an email action,
 with one under-specified node. Shows verify + honest coverage + ranked unknowns.
 """
-from attestor.graph import (TrustGraph, Node, BoundaryType, Authority, Trust,
+from legate.graph import (TrustGraph, Node, BoundaryType, Authority, Trust,
                             Source, CoverageStatus, Unknown, Missing)
-from attestor.policy import GENERAL_RULEBOOK
-from attestor.report import Attestation
+from legate.policy import GENERAL_RULEBOOK
+from legate.report import Attestation
 
 g = TrustGraph()
 g.add(Node("user_query", BoundaryType.GENERAL, Authority.DISPLAY, Trust.TRUSTED,

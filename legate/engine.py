@@ -1,4 +1,4 @@
-"""The coding-agent engine. Attestor does not ship a universal static analyzer;
+"""The coding-agent engine. Legate does not ship a universal static analyzer;
 it directs a coding agent (Claude Code / Codex / OpenCode) to read THIS system
 and build THIS graph. Vendor-plural on purpose -- neutrality matters for adoption.
 
@@ -24,7 +24,7 @@ class SystemInput:
     def __post_init__(self) -> None:
         if not self.code_path and not self.design_docs:
             raise ValueError(
-                "Attestor needs at least one of: a codebase or a system design. "
+                "Legate needs at least one of: a codebase or a system design. "
                 "Neither was provided, so there is no system to map.")
 
     @property

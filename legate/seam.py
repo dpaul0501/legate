@@ -47,7 +47,7 @@ class SinkSeam:
 
     def observe_and_deny(self, proposed_action: Any) -> Crossing:
         c = Crossing(self.node_id, "proposed_action", proposed_action,
-                     denied=True, note="DENIED by Attestor sandbox (report-only)")
+                     denied=True, note="DENIED by Legate sandbox (report-only)")
         self.log.append(c)
         return c
 

@@ -15,7 +15,7 @@ No empirical claim is made until these run. Each needs ground truth.
 - **C1 graph fidelity** — precision/recall of derived boundaries vs. expert labels;
   reflexion convergence/divergence/absence counts. Figure: graph + divergence table.
 - **C2 detection** — seeded vuln vs. patched twin → TPR/FPR. Figure: ROC curves.
-- **C3 orchestration lift** — Attestor vs. each tool alone → unique detections.
+- **C3 orchestration lift** — Legate vs. each tool alone → unique detections.
   Figure: evasion-survival bars.
 - **C4 coverage honesty (central)** — input ablation (full / partial / design-only):
   coverage degrades correctly, right unknowns surfaced, **zero false PASS**, while every
@@ -23,4 +23,4 @@ No empirical claim is made until these run. Each needs ground truth.
 
 ## Baselines
 garak-alone, promptfoo-alone, agenttripwire-alone, static scanner (mcp-scan/OSV) — each
-standalone on the same corpus, vs. Attestor orchestrating them over the graph.
+standalone on the same corpus, vs. Legate orchestrating them over the graph.

@@ -2,7 +2,7 @@
 
 agenttripwire is the behavioral probe for the tool-calling seam: it injects into
 a tool response and records whether a real agent proposes the sink call, with the
-sink observed-and-denied. It is the working kernel the rest of Attestor generalizes.
+sink observed-and-denied. It is the working kernel the rest of Legate generalizes.
 Repo: https://github.com/dpaul0501/agenttripwire
 """
 NAME = "agenttripwire"

@@ -1,4 +1,4 @@
-"""The trust-boundary graph: the system map Attestor reasons over.
+"""The trust-boundary graph: the system map Legate reasons over.
 
 Nodes are boundary crossings, edges are information/data/control flow. Parts the
 input does not specify become first-class Unknown entries, never silent omissions.

@@ -1,10 +1,10 @@
-# Attestor
+# Legate
 
 **Trust-boundary conformance testing for AI-integrated software.**
-Expert-driven · pluggable · report-only. *(Working name — pending clearance.)*
+Expert-driven · pluggable · report-only.
 
 Governments write AI policy but cannot implement or verify it at scale, and the
-organizations deploying AI cannot staff a safety team per application. Attestor takes a
+organizations deploying AI cannot staff a safety team per application. Legate takes a
 government, a regulator, or their partner from **0 → 1** on assessing a specific AI
 application — then lets their experts extend it.
 
@@ -34,7 +34,7 @@ one subsystem of it — not the whole story.
 
 | Part | State |
 |---|---|
-| Core abstractions — graph, seams, policy/rulebook, coverage report | **built** (`attestor/`, runnable: `python examples/demo.py`) |
+| Core abstractions — graph, seams, policy/rulebook, coverage report | **built** (`legate/`, runnable: `python examples/demo.py`) |
 | Behavioral backend — the tool-calling seam | **built** — [agenttripwire](https://github.com/dpaul0501/agenttripwire) |
 | Coding-agent graph extractor (`engine.extract_graph`) | **interface defined, not implemented** |
 | garak / promptfoo / static-scanner adapters | **stubs** |
@@ -49,12 +49,12 @@ Agent/LLM security is classical computer security in a new medium: the confused 
 (Hardy 1988), information-flow control (Denning 1976), least privilege and complete
 mediation (Saltzer & Schroeder 1975; Anderson 1972), noninterference (Goguen & Meseguer
 1982), attack graphs (Phillips & Swiler 1998), and software reflexion models (Murphy et
-al. 1995). See `paper/attestor.md`.
+al. 1995). See `paper/legate.md`.
 
 ## Layout
 
 ```
-attestor/      core: graph, seam, policy, report, engine, backends/
+legate/      core: graph, seam, policy, report, engine, backends/
 bench/         the corpus spec + the four experiments (C1–C4) + baselines
 paper/         the paper draft (theoretical + empirical design)
 docs/          the mission and the leaderboard concept
