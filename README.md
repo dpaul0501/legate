@@ -15,8 +15,13 @@ compiles that graph into an instrumented **sandbox**, runs existing tools as evi
 and emits a **conformance attestation** mapped to OWASP and NIST — one that is honest
 about what it could not see.
 
-The object of analysis is the whole **AI system**. An autonomous agent, if present, is
-one subsystem of it — not the whole story.
+The object of analysis is the whole **AI system** — it serves both an **AI application**
+(a model call inside otherwise ordinary software) and a full **agentic framework**. An
+autonomous agent, if present, is one subsystem of it — not the whole story.
+
+Legate is itself LLM-/agent-assisted, but **fully contained**: its tool set is completely
+defined, it acquires no capability at runtime, and the operator controls only the *input*
+(the target's design and/or code). It practices the discipline it audits.
 
 ## What it does
 
@@ -27,10 +32,16 @@ one subsystem of it — not the whole story.
 | **Report** | a conformance attestation — per boundary, per control, mapped to OWASP/NIST, qualified by coverage, with blind spots ranked by danger |
 | **Develop / integrate** | BYO tools, APIs, REST probes; the coding agent writes the integration glue |
 
-## Two modes
+## Two delivery modes (both open source)
 
-- **Hands-free** — point it at a system, get an audit with coverage. For a safety officer.
-- **Developer** — run it, write custom probes and policies, build on top. For assurance teams.
+- **Deployable app** — run it with your own AI API key; point it at a system, get an
+  attestation with coverage. Hands-free, for a safety officer.
+- **MCP harness** — drop it into a coding agent (Claude Code / Codex); the agent that
+  already has the repo open becomes the extraction engine. For assurance teams who write
+  custom probes, policies, tools, and REST/API backends.
+
+A government that needs an LLM or integration this version doesn't ship builds it against
+the same interfaces, or files a feature request.
 
 ## Status (honest)
 
