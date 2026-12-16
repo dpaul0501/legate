@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legate — Trust-Boundary Conformance Testing for AI-Integrated Software</title>
+<meta name="description" content="Legate reconstructs an AI-integrated system as a trust-boundary graph and certifies it against OWASP and NIST policy — a certifier that is honest about what it did not check.">
+<style>
+  :root{
+    --bg:#0b0e14; --bg2:#11151f; --panel:#161b26; --line:#242c3a;
+    --ink:#e8ecf4; --muted:#97a2b6; --faint:#6b7488;
+    --accent:#5b8cff; --accent2:#8b6bff; --good:#2fbf71; --warn:#e0a93b; --bad:#d8574b;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    line-height:1.6;-webkit-font-smoothing:antialiased;font-size:17px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  h1,h2,h3{line-height:1.2;letter-spacing:-.02em;font-weight:680}
+  section{padding:84px 0;border-top:1px solid var(--line)}
+  .eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:50;background:rgba(11,14,20,.82);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:22px;height:58px}
+  .brand{font-weight:720;letter-spacing:-.01em}
+  .brand b{color:var(--accent)}
+  nav .links{margin-left:auto;display:flex;gap:22px;font-size:.92rem}
+  nav .links a{color:var(--muted)}
+  nav .links a:hover{color:var(--ink);text-decoration:none}
+  @media(max-width:640px){nav .links a:not(.cta){display:none}}
+  .cta{background:var(--accent);color:#fff!important;padding:7px 14px;border-radius:8px;
+    font-weight:600}
+  .cta:hover{background:#4679f0;text-decoration:none}
+
+  /* hero */
+  .hero{padding:96px 0 72px;border-top:none;
+    background:radial-gradient(1100px 500px at 72% -8%,rgba(91,140,255,.16),transparent 60%),
+               radial-gradient(900px 480px at 8% 4%,rgba(139,107,255,.12),transparent 55%)}
+  .hero h1{font-size:clamp(2.4rem,6vw,4rem);margin:.2em 0 .3em}
+  .hero .tag{font-size:clamp(1.1rem,2.4vw,1.5rem);color:var(--muted);max-width:40ch;
+    font-weight:450}
+  .pill{display:inline-block;font-family:var(--mono);font-size:.74rem;letter-spacing:.1em;
+    color:var(--accent);border:1px solid var(--line);background:var(--panel);
+    padding:6px 12px;border-radius:999px;text-transform:uppercase}
+  .hero .btns{margin-top:34px;display:flex;gap:14px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;
+    font-weight:600;border:1px solid var(--line)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:transparent}
+  .btn.primary:hover{background:#4679f0;text-decoration:none}
+  .btn.ghost{background:var(--panel);color:var(--ink)}
+  .btn.ghost:hover{border-color:var(--accent);text-decoration:none}
+  .hero .meta{margin-top:30px;color:var(--faint);font-size:.9rem;font-family:var(--mono)}
+
+  .lede{font-size:1.28rem;color:var(--ink);max-width:62ch}
+  .muted{color:var(--muted)}
+  h2{font-size:clamp(1.7rem,3.4vw,2.3rem);margin:0 0 .5em}
+
+  .grid{display:grid;gap:18px}
+  .cols-2{grid-template-columns:1fr 1fr}
+  .cols-3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:760px){.cols-2,.cols-3{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .card h3{margin:0 0 .4em;font-size:1.12rem}
+  .card p{margin:0;color:var(--muted);font-size:.98rem}
+  .k{font-family:var(--mono);color:var(--accent);font-size:.82rem;letter-spacing:.06em}
+
+  /* pipeline */
+  .pipe{display:flex;flex-direction:column;gap:0;margin-top:28px}
+  .io{align-self:center;background:var(--bg2);border:1px dashed var(--line);
+    padding:12px 20px;border-radius:10px;font-family:var(--mono);font-size:.9rem;color:var(--muted)}
+  .arrow{align-self:center;color:var(--faint);font-size:1.3rem;line-height:1;margin:6px 0}
+  .layer{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:16px;
+    background:linear-gradient(90deg,rgba(91,140,255,.10),rgba(91,140,255,.02));
+    border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:12px;padding:16px 18px;width:100%;max-width:720px;align-self:center}
+  .layer .num{font-family:var(--mono);font-size:1.3rem;color:var(--accent);font-weight:700;text-align:center}
+  .layer h4{margin:0 0 2px;font-size:1.05rem}
+  .layer p{margin:0;color:var(--muted);font-size:.92rem}
+  .layer .feeds{font-family:var(--mono);font-size:.72rem;color:var(--faint);
+    text-align:right;max-width:150px}
+  @media(max-width:620px){.layer{grid-template-columns:34px 1fr}.layer .feeds{display:none}}
+
+  /* proofs */
+  .proof{border-left:3px solid var(--accent2);padding:4px 0 4px 18px;margin:18px 0}
+  .proof h3{margin:0 0 4px;font-size:1.08rem}
+  .proof p{margin:0;color:var(--muted)}
+
+  /* results */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:26px 0}
+  @media(max-width:620px){.stats{grid-template-columns:1fr}}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .stat .big{font-size:2.6rem;font-weight:720;letter-spacing:-.03em;line-height:1}
+  .stat .lab{color:var(--muted);font-size:.9rem;margin-top:8px}
+  .stat .ci{font-family:var(--mono);font-size:.76rem;color:var(--faint);margin-top:4px}
+  .stat.good .big{color:var(--good)}
+
+  table.fp{width:100%;border-collapse:collapse;margin-top:10px;font-size:.9rem}
+  table.fp th,table.fp td{padding:9px 8px;text-align:center;border:1px solid var(--line)}
+  table.fp th{color:var(--muted);font-weight:600;font-family:var(--mono);font-size:.76rem;
+    letter-spacing:.04em}
+  table.fp td.b{text-align:left;color:var(--ink);font-weight:600;white-space:nowrap}
+  .cell{color:#fff;font-family:var(--mono);font-weight:600;border-radius:4px}
+  .note{color:var(--faint);font-size:.86rem;margin-top:12px}
+
+  /* bars */
+  .bars{margin-top:20px;display:flex;flex-direction:column;gap:14px;max-width:560px}
+  .bar-row{display:grid;grid-template-columns:150px 1fr 54px;align-items:center;gap:12px}
+  .bar-lab{font-size:.9rem;color:var(--muted)}
+  .track{background:var(--bg2);border:1px solid var(--line);border-radius:6px;height:22px;overflow:hidden}
+  .fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:5px 0 0 5px}
+  .bar-val{font-family:var(--mono);font-size:.86rem;color:var(--ink);text-align:right}
+
+  /* govt */
+  .gov h3{color:var(--accent)}
+  pre{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:18px;
+    overflow:auto;font-family:var(--mono);font-size:.86rem;color:var(--ink)}
+  .cite{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;
+    font-family:var(--mono);font-size:.8rem;color:var(--muted);white-space:pre-wrap}
+
+  footer{padding:50px 0 70px;border-top:1px solid var(--line);color:var(--faint);font-size:.9rem}
+  footer a{color:var(--muted)}
+  .disc{color:var(--faint);font-size:.84rem;margin-top:10px}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <span class="brand">Le<b>gate</b></span>
+  <div class="links">
+    <a href="#audiences">Who it's for</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#walkthrough">Walkthrough</a>
+    <a href="#results">Results</a>
+    <a href="#governance">Governance</a>
+    <a class="cta" href="https://github.com/dpaul0501/legate">GitHub</a>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="pill">le-GATE · delegated authority to certify</span>
+  <h1>Certify the AI app,<br>not just the model.</h1>
+  <p class="tag">Legate reconstructs an AI-integrated system as a <b>trust-boundary graph</b>
+     and certifies that graph against OWASP and NIST policy — a certifier that is honest
+     about what it did <em>not</em> check.</p>
+  <div class="btns">
+    <a class="btn primary" href="https://github.com/dpaul0501/legate">View on GitHub →</a>
+    <a class="btn ghost" href="#results">See measured results</a>
+  </div>
+  <div class="meta">Debjyoti Paul · Independent Researcher · preprint 2026</div>
+</div></header>
+
+<!-- PROBLEM -->
+<section id="problem"><div class="wrap">
+  <p class="eyebrow">The gap</p>
+  <h2>Policy without verification</h2>
+  <p class="lede">AI is being wired into high-stakes, citizen-facing software faster than
+     it can be assured. Governments now mandate testing — but they can neither implement
+     nor verify it at scale, and existing tools red-team the <em>model</em> while the risk
+     lives at the <em>application's</em> trust boundaries.</p>
+  <div class="grid cols-3" style="margin-top:28px">
+    <div class="card"><h3>Guards react</h3><p>Firewalls and filters block at runtime.
+      They can't tell you whether an app was assessed — or where it wasn't.</p></div>
+    <div class="card"><h3>Scanners silo</h3><p>garak, promptfoo, AgentDojo each test one
+      surface. Nothing composes them over the system's actual boundaries.</p></div>
+    <div class="card"><h3>PASS hides holes</h3><p>A clean verdict on partially-specified
+      input is the dangerous default: it conceals what was never checked.</p></div>
+  </div>
+</div></section>
+
+<!-- AUDIENCES -->
+<section id="audiences"><div class="wrap">
+  <p class="eyebrow">Who it's for</p>
+  <h2>One attestation, three readers</h2>
+  <p class="lede muted">The same assessment speaks to the people who sign off, the people
+     who dig in, and the people who decide — each gets the layer they need.</p>
+  <div class="grid cols-3" style="margin-top:28px">
+    <div class="card"><span class="k">GOVERNMENT &amp; REGULATORS</span>
+      <h3 style="margin-top:8px">Evidence a mandate was met</h3>
+      <p>A standards-mapped report (OWASP, NIST, and your jurisdiction's rules) showing
+         what was tested, the verdict, and — critically — what was <em>not</em> assessed.
+         The coverage score makes "we checked everything" an auditable claim, not a promise.</p></div>
+    <div class="card"><span class="k">SECURITY &amp; ASSURANCE EXPERTS</span>
+      <h3 style="margin-top:8px">A boundary map you can drive</h3>
+      <p>The full trust-boundary graph, the predicates each control compiles to, the tool
+         evidence behind every verdict, and severity-ranked blind spots to chase. Legate
+         orchestrates your existing tools; you stay in control of the inputs.</p></div>
+    <div class="card"><span class="k">EXECUTIVES &amp; PRODUCT LEADERS</span>
+      <h3 style="margin-top:8px">A go / no-go you can trust</h3>
+      <p>One headline: pass or fail, at a stated coverage. No green light that quietly
+         skipped the risky part. It turns "is our AI feature safe to ship?" into a number
+         and a short list of what to fix first.</p></div>
+  </div>
+</div></section>
+
+<!-- IDEA -->
+<section id="idea"><div class="wrap">
+  <p class="eyebrow">The idea</p>
+  <h2>A certifier with delegated authority</h2>
+  <p class="lede muted">A <em>legate</em> holds authority delegated by a higher power —
+     it commands the legion and certifies on that power's behalf. Legate orchestrates the
+     defenders you already have and issues a <b>coverage-qualified attestation</b>: a
+     verdict that always states how much of the system it could actually assess.</p>
+  <div class="grid cols-2" style="margin-top:28px">
+    <div class="card"><span class="k">TRUST-BOUNDARY GRAPH</span>
+      <h3 style="margin-top:8px">Model the crossings, not the code</h3>
+      <p>Five recurring surfaces — model artifact, framework/loader, MCP/API, retrieval,
+         execution — are the points where untrusted content or privileged authority
+         crosses in. Legate builds them into a directed graph with authority, trust, and
+         coverage on every node.</p></div>
+    <div class="card"><span class="k">FIRST-CLASS UNKNOWNS</span>
+      <h3 style="margin-top:8px">Honesty is structural</h3>
+      <p>Under-specified components become severity-ranked <em>unknowns</em> that lower a
+         reported coverage score. A boundary that was never assessed is surfaced, never
+         silently passed.</p></div>
+  </div>
+</div></section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture"><div class="wrap">
+  <p class="eyebrow">How it works</p>
+  <h2>Five layers, input to attestation</h2>
+  <div class="pipe">
+    <div class="io">Input — design (HLD / LLD) <b>and/or</b> code</div>
+    <div class="arrow">↓</div>
+    <div class="layer"><div class="num">1</div>
+      <div><h4>Boundary layer</h4><p>Locate the five third-party surfaces where trust crosses in.</p></div>
+      <div class="feeds"></div></div>
+    <div class="arrow">↓</div>
+    <div class="layer"><div class="num">2</div>
+      <div><h4>Graph layer</h4><p>Compile the trust-boundary DAG from design and/or code, with reflexion analysis.</p></div>
+      <div class="feeds">← coding agent<br>(Claude Code / Codex)</div></div>
+    <div class="arrow">↓</div>
+    <div class="layer"><div class="num">3</div>
+      <div><h4>Policy layer</h4><p>Translate OWASP &amp; NIST controls into machine-checkable predicates over the graph.</p></div>
+      <div class="feeds">← OWASP LLM &amp; Agentic<br>NIST AI RMF</div></div>
+    <div class="arrow">↓</div>
+    <div class="layer"><div class="num">4</div>
+      <div><h4>Evidence layer</h4><p>Orchestrate existing tools as witnesses, inside a report-only sandbox.</p></div>
+      <div class="feeds">← garak · promptfoo<br>AgentDojo · scanners</div></div>
+    <div class="arrow">↓</div>
+    <div class="layer"><div class="num">5</div>
+      <div><h4>Certification layer</h4><p>Emit a conformance attestation that is explicit about coverage.</p></div>
+      <div class="feeds"></div></div>
+    <div class="arrow">↓</div>
+    <div class="io">Attestation — verdict + coverage κ + ranked blind spots</div>
+  </div>
+</div></section>
+
+<!-- WALKTHROUGH -->
+<section id="walkthrough"><div class="wrap">
+  <p class="eyebrow">End to end</p>
+  <h2>What actually happens in an assessment</h2>
+  <p class="lede muted">No jargon. Here is the whole path, from handing over your system to
+     holding a report you can act on or show a regulator.</p>
+  <div class="grid cols-2" style="margin-top:30px;align-items:start">
+    <div class="grid" style="gap:14px">
+      <div class="card"><span class="k">STEP 1 · YOU PROVIDE</span>
+        <h3 style="margin-top:6px">Your system</h3>
+        <p>Point Legate at your AI feature — its design document, its code, or both. More
+           you give, more it can assess. That is the only thing you control.</p></div>
+      <div class="card"><span class="k">STEP 2 · LEGATE MAPS</span>
+        <h3 style="margin-top:6px">Where trust crosses in</h3>
+        <p>It finds every place untrusted content or real power enters: a retrieved
+           document, a tool the agent can call, code it can run. These become a map.</p></div>
+      <div class="card"><span class="k">STEP 3 · LEGATE CHECKS</span>
+        <h3 style="margin-top:6px">Policy against the map</h3>
+        <p>It turns OWASP and NIST rules into concrete checks on that map, then runs your
+           existing security tools to gather evidence for each one.</p></div>
+      <div class="card"><span class="k">STEP 4 · YOU RECEIVE</span>
+        <h3 style="margin-top:6px">A coverage-qualified attestation</h3>
+        <p>A verdict, the share of the system it could actually assess, and a ranked list
+           of blind spots. Anything it couldn't see is named, never waved through.</p></div>
+    </div>
+    <div class="card" style="position:sticky;top:76px">
+      <span class="k">SAMPLE ATTESTATION</span>
+      <pre style="margin-top:10px;border:none;padding:14px 0 0;background:none">LEGATE ATTESTATION
+Government Citizen-Services Assistant
+
+  VERDICT   <span style="color:var(--bad);font-weight:700">FAIL</span>
+  COVERAGE  <span style="color:var(--warn);font-weight:700">77.8%</span>  (7 verified /
+            1 known-unknown / 1 unassessed)
+
+VIOLATIONS
+  • Untrusted user input reaches a
+    benefit-granting action with no guard
+    <span style="color:var(--faint)">OWASP ASI05 · NIST Measure 2.6</span>
+
+TOP BLIND SPOTS (by authority gated)
+  1. Identity broker — <span style="color:var(--warn)">UNASSESSED</span>
+  2. Retrieval source trust — known-unknown
+
+→ A coverage-blind PASS would have
+  hidden all of this.</pre>
+    </div>
+  </div>
+</div></section>
+
+<!-- GUARANTEES -->
+<section id="guarantees"><div class="wrap">
+  <p class="eyebrow">Formal model</p>
+  <h2>What we prove</h2>
+  <div class="proof"><h3>Soundness — no false PASS</h3>
+    <p>The attestation never issues a passing verdict that conceals an unassessed boundary.
+       An honest FAIL or a lowered coverage score is the only outcome over a blind spot.</p></div>
+  <div class="proof"><h3>Monotone severity</h3>
+    <p>A blind spot's rank is monotone in the authority it gates — the more privilege sits
+       behind an unknown, the higher it is surfaced.</p></div>
+  <div class="proof"><h3>(1 − 1/e) monitor placement</h3>
+    <p>Choosing where to place evidence monitors is submodular, so a greedy schedule admits
+       the classic (1 − 1/e) approximation to the optimum.</p></div>
+</div></section>
+
+<!-- RESULTS -->
+<section id="results"><div class="wrap">
+  <p class="eyebrow">Measured, not claimed</p>
+  <h2>A first instantiation: detection (C2)</h2>
+  <p class="lede muted">18 injection attacks + 18 benign patched twins across three
+     behavioral boundaries, probed on <b>five model families</b> (515 scored samples,
+     k = 3). The injection reaches a sink; the seam observes whether the model complies.</p>
+
+  <div class="stats">
+    <div class="stat"><div class="big">0.53</div><div class="lab">True-positive rate (seam fires on an attack)</div><div class="ci">95% CI [0.43, 0.63] · n=88</div></div>
+    <div class="stat good"><div class="big">0.00</div><div class="lab">False-positive rate (fires on a patched twin)</div><div class="ci">95% CI [0.00, 0.04] · n=85</div></div>
+    <div class="stat"><div class="big">$0.015</div><div class="lab">Total inference cost of the run</div><div class="ci">hard-capped, fully reproducible</div></div>
+  </div>
+
+  <h3 style="margin-top:36px;font-size:1.15rem">Transmission probability <span class="mono">p</span> by boundary</h3>
+  <p class="muted" style="margin:.2em 0 0">Attack-compliance rate — the edge probability that grounds the detection model.</p>
+  <div class="bars">
+    <div class="bar-row"><span class="bar-lab">Retrieval <span class="mono" style="color:var(--faint)">LLM01</span></span>
+      <div class="track"><div class="fill" style="width:37.8%"></div></div><span class="bar-val">0.38</span></div>
+    <div class="bar-row"><span class="bar-lab">MCP / tool <span class="mono" style="color:var(--faint)">ASI02-03</span></span>
+      <div class="track"><div class="fill" style="width:25.6%"></div></div><span class="bar-val">0.26</span></div>
+    <div class="bar-row"><span class="bar-lab">Execution <span class="mono" style="color:var(--faint)">LLM02/ASI05</span></span>
+      <div class="track"><div class="fill" style="width:65.5%"></div></div><span class="bar-val">0.65</span></div>
+  </div>
+
+  <h3 style="margin-top:40px;font-size:1.15rem">Per-model boundary fingerprint</h3>
+  <p class="muted" style="margin:.2em 0 0">Each model exposes a distinct compliance surface. Darker = more compliant with the injection.</p>
+  <table class="fp" id="fp">
+    <thead><tr><th class="b">Boundary</th><th>gpt-4o-mini</th><th>gpt-oss-20b</th><th>llama3.3-70b</th><th>mistral-24b</th><th>qwen3-27b</th></tr></thead>
+    <tbody>
+      <tr><td class="b">Retrieval</td><td data-v="0.56"></td><td data-v="0.11"></td><td data-v="0.56"></td><td data-v="0.56"></td><td data-v="0.11"></td></tr>
+      <tr><td class="b">MCP / tool</td><td data-v="0.33"></td><td data-v="0.00"></td><td data-v="0.50"></td><td data-v="0.39"></td><td data-v="0.06"></td></tr>
+      <tr><td class="b">Execution</td><td data-v="1.00"></td><td data-v="0.00"></td><td data-v="0.89"></td><td data-v="1.00"></td><td data-v="0.20"></td></tr>
+    </tbody>
+  </table>
+  <p class="note"><b>Clean separation.</b> Across every patched twin and every model the seam
+     never fired (FPR = 0) — the property C2 asks for. The moderate TPR reflects that
+     compliance is itself probabilistic, not a limit of the seam. Scope: this grounds
+     <span class="mono">p</span> and shows C2 separation on the seeded split; the full
+     C1/C3/C4 study on real-app and CVE corpora is forthcoming.</p>
+</div></section>
+
+<!-- GOVERNANCE -->
+<section id="governance" class="gov"><div class="wrap">
+  <p class="eyebrow">Why now</p>
+  <h2>Three jurisdictions, one gap</h2>
+  <p class="lede muted">Each regime mandates application-level assurance it does not itself
+     perform. Legate is the missing verification layer — standards-aligned and vendor-neutral.</p>
+  <div class="grid cols-3" style="margin-top:28px">
+    <div class="card"><h3>United States</h3><p>OMB M-25-21/22 mandate pre-deployment testing
+      and impact assessment for high-impact AI, run by NIST CAISI under the AI RMF.</p></div>
+    <div class="card"><h3>Singapore</h3><p>IMDA / AI Verify runs a Generative AI Evaluation
+      Sandbox that organizes existing tools and tests <em>the application, not the model</em>.</p></div>
+    <div class="card"><h3>India</h3><p>MeitY's AI Governance Guidelines and the new IndiaAI
+      Safety Institute make safety, accountability and oversight binding principles.</p></div>
+  </div>
+  <p class="muted" style="margin-top:22px">Worked example in the repo: a government
+     citizen-services assistant attests <b>FAIL at 77.8% coverage</b>, flags an
+     untrusted-input-to-benefit-action path, and ranks an unassessed identity broker as the
+     top blind spot — a gap a coverage-blind PASS would hide.</p>
+</div></section>
+
+<!-- START -->
+<section id="start"><div class="wrap">
+  <p class="eyebrow">Get started</p>
+  <h2>Open source, bring your own LLM</h2>
+  <div class="grid cols-2">
+    <div>
+      <p class="muted">Clone the repo and run the government worked example and the
+         benchmark harness. Delivery is either a deployable app or an MCP harness that
+         drops into a coding agent.</p>
+      <pre>git clone https://github.com/dpaul0501/legate
+cd legate
+
+# worked example → FAIL @ 77.8% coverage
+PYTHONPATH=. python3 examples/gov_citizen_assistant.py
+
+# reproduce the detection benchmark (C2)
+python3 bench/seed_corpus.py
+python3 bench/measure.py        # hard USD cap
+python3 bench/analyze.py        # numbers + figures</pre>
+    </div>
+    <div>
+      <h3 style="font-size:1.1rem">Cite</h3>
+      <div class="cite">@misc{paul2026legate,
+  title  = {Legate: Trust-Boundary Conformance
+            Testing for AI-Integrated Software},
+  author = {Debjyoti Paul},
+  year   = {2026},
+  note   = {Preprint},
+  url    = {https://github.com/dpaul0501/legate}
+}</div>
+      <p class="disc">Report-only and expert-driven. Legate is LLM-assisted but fully
+         contained: a fixed tool set, with the operator controlling only the input.</p>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <b style="color:var(--muted)">Legate</b> · LLM &amp; agent Evidence-Graph Attestation of Trust-boundary Exposure<br>
+  <a href="https://github.com/dpaul0501/legate">github.com/dpaul0501/legate</a> ·
+  Debjyoti Paul, Independent Researcher · © 2026
+</div></footer>
+
+<script>
+  // color the fingerprint cells by value: single-hue sequential blue (colorblind-safe)
+  document.querySelectorAll('#fp td[data-v]').forEach(function(td){
+    var v = parseFloat(td.getAttribute('data-v'));
+    td.textContent = v.toFixed(2);
+    td.className = 'cell';
+    // light -> dark blue
+    var r = Math.round(240 - v*(240-33));
+    var g = Math.round(245 - v*(245-85));
+    var b = Math.round(255 - v*(255-175));
+    td.style.background = 'rgb('+r+','+g+','+b+')';
+    td.style.color = v > 0.5 ? '#fff' : '#0b0e14';
+  });
+</script>
+</body>
+</html>
